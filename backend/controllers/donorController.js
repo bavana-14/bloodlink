@@ -26,32 +26,35 @@ exports.registerDonor = async (req, res) => {
 };
 exports.getDonors = async (req, res) => {
   try {
-    const { bloodGroup, city, district, state, availability, longitude, latitude, radiusKm, page=1 } = req.query;
+    const { bloodGroup, city, district, state, availability, available, verificationStatus, longitude, latitude, radiusKm, page=1 } = req.query;
     const requestedLimit=Number(req.query.limit||12);
     const pageNumber=Number(page);
     if (!Number.isInteger(pageNumber)||pageNumber<1||!Number.isInteger(requestedLimit)||requestedLimit<1) {
       return res.status(400).json({message:"Page and limit must be positive integers"});
     }
-    if (availability && !["available","unavailable"].includes(availability)) {
+    if (availability && !["available","unavailable","true","false"].includes(String(availability).toLowerCase())) {
       return res.status(400).json({message:"Availability must be available or unavailable"});
+    }
+    if (available !== undefined && !["true","false"].includes(String(available).toLowerCase())) {
+      return res.status(400).json({message:"Available must be true or false"});
     }
     if (bloodGroup && !["A+","A-","B+","B-","AB+","AB-","O+","O-"].includes(bloodGroup)) {
       return res.status(400).json({message:"Invalid blood group"});
     }
-    if (availability === "unavailable") {
-      return res.json({ donors:[], pagination:{ page:pageNumber, pages:0, total:0 } });
+    if (verificationStatus && !["pending","verified","rejected","suspended"].includes(verificationStatus)) {
+      return res.status(400).json({message:"Invalid verification status"});
     }
     const filter = {
       available:true,
-      verificationStatus:"verified",
-      consentToReceiveRequests:true
+      verificationStatus:verificationStatus || "verified"
     };
     if (bloodGroup) filter.bloodGroup = bloodGroup;
     const safeRegex=value=>new RegExp(value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i");
-    if (city) filter.city = safeRegex(city);
-    if (district) filter.district = safeRegex(district);
-    if (state) filter.state = safeRegex(state);
-    if (availability === "available") filter.available = true;
+    if (city) filter.city = safeRegex(String(city).trim());
+    if (district) filter.district = safeRegex(String(district).trim());
+    if (state) filter.state = safeRegex(String(state).trim());
+    if (["unavailable","false"].includes(String(availability).toLowerCase()) || String(available).toLowerCase() === "false") filter.available = false;
+    if (["available","true"].includes(String(availability).toLowerCase()) || String(available).toLowerCase() === "true") filter.available = true;
     const limit=Math.min(requestedLimit,100);
     const skip = (pageNumber-1)*limit;
     let query = Donor.find(filter);
