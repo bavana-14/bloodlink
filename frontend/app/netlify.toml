@@ -1,6 +1,6 @@
 
 [build]
-base="forntend"
+base="frontend"
   command = "npm run build"
   publish = ".next"
 [[plugins]]
