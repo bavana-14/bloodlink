@@ -1,0 +1,18 @@
+const router=require("express").Router();
+const {protect,authorize}=require("../middleware/auth");
+const c=require("../controllers/adminController");
+router.use(protect,authorize("admin"));
+router.get("/dashboard",c.dashboard);
+router.get("/users",c.users);
+router.patch("/users/:id/suspend",c.suspendUser);
+router.get("/donors",c.donors);
+router.put("/donors/:id",c.updateDonor);
+router.put("/donors/:id/verify",c.verifyDonor);
+router.patch("/donors/:id/verify",c.verifyDonor);
+router.get("/requests",c.requests);
+router.put("/requests/:id/status",c.updateRequest);
+router.get("/appointments",c.appointments);
+router.patch("/appointments/:id/status",c.updateAppointment);
+router.get("/donations",c.donations);
+router.get("/reports",c.reports);
+module.exports=router;

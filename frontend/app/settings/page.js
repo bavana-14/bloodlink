@@ -1,0 +1,11 @@
+"use client";
+import { useEffect,useState } from "react";
+import AuthGate from "@/src/components/AuthGate";
+import PasswordEditor from "@/src/components/PasswordEditor";
+import { api } from "@/src/services/api";
+export default function Settings(){
+ const [donor,setDonor]=useState(null);const [error,setError]=useState("");const [message,setMessage]=useState("");
+ useEffect(()=>{api.get("/donors/mine").then(({data})=>setDonor(data.donor)).catch(()=>setDonor(null))},[]);
+ const updatePreference=async(key,value)=>{try{const {data}=await api.put("/donors/mine",{[key]:value});setDonor(data.donor);setMessage("Donor preferences updated.");setError("")}catch(err){setError(err.response?.data?.message||"Unable to update preferences")}};
+ return <AuthGate><main><section className="inner-hero"><div className="eyebrow" style={{justifyContent:"center"}}>PREFERENCES</div><h1>Settings</h1></section><section className="page-section"><div className="container"><div className="panel"><h2>Donor privacy and availability</h2>{error&&<div className="message error">{error}</div>}{message&&<div className="message success">{message}</div>}{donor?<div className="consent-list"><label className="consent-setting"><input type="checkbox" checked={!!donor.available} onChange={e=>updatePreference("available",e.target.checked)}/> Available for potential donor requests.</label><label className="consent-setting"><input type="checkbox" checked={!!donor.consentToReceiveRequests} onChange={e=>updatePreference("consentToReceiveRequests",e.target.checked)}/> Notify me about matching general blood requests.</label><label className="consent-setting"><input type="checkbox" checked={!!donor.consentToReceiveEmergency} onChange={e=>updatePreference("consentToReceiveEmergency",e.target.checked)}/> Notify me about matching emergency requests.</label><label className="consent-setting"><input type="checkbox" checked={!!donor.consentToContact} onChange={e=>updatePreference("consentToContact",e.target.checked)}/> Allow my contact details to be shared with requesters I am selected to coordinate with.</label></div>:<p>No donor profile is registered for this account.</p>}</div><div style={{marginTop:18}}><PasswordEditor/></div></div></section></main></AuthGate>;
+}

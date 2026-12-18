@@ -1,0 +1,15 @@
+const router = require("express").Router();
+const { protect, optionalProtect, authorize } = require("../middleware/auth");
+const c = require("../controllers/donorController");
+router.get("/", optionalProtect, c.getDonors);
+router.get("/search", optionalProtect, c.searchDonors);
+router.get("/mine", protect, authorize("donor","admin"), c.getMyDonor);
+router.get("/profile", protect, authorize("donor","admin"), c.getMyDonor);
+router.post("/register", protect, authorize("donor","admin"), c.registerDonor);
+router.put("/profile", protect, authorize("donor","admin"), c.updateDonor);
+router.patch("/profile", protect, authorize("donor","admin"), c.updateDonor);
+router.patch("/availability", protect, authorize("donor","admin"), c.setAvailability);
+router.put("/availability", protect, authorize("donor","admin"), c.setAvailability);
+router.put("/mine", protect, authorize("donor","admin"), c.updateDonor);
+router.get("/:id", c.getDonor);
+module.exports = router;

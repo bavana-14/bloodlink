@@ -1,0 +1,12 @@
+const router = require("express").Router();
+const { register, login, profile, session, updateProfile, changePassword, logout } = require("../controllers/authController");
+const { protect, optionalProtect } = require("../middleware/auth");
+router.post("/register", register);
+router.post("/login", login);
+router.get("/session", optionalProtect, session);
+router.get("/profile", protect, profile);
+router.get("/me", protect, profile);
+router.put("/profile", protect, updateProfile);
+router.put("/password", protect, changePassword);
+router.post("/logout", logout);
+module.exports = router;

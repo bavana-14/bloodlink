@@ -1,0 +1,8 @@
+"use client";
+import { useState } from "react";
+import { api } from "@/src/services/api";
+export default function Contact(){
+ const [form,setForm]=useState({name:"",email:"",subject:"",message:""});const [error,setError]=useState("");const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);
+ const submit=async e=>{e.preventDefault();setError("");setMessage("");setBusy(true);try{const {data}=await api.post("/contact",form);setMessage(data.message);setForm({name:"",email:"",subject:"",message:""})}catch(err){setError(err.response?.data?.message||"Unable to send message")}finally{setBusy(false)}};
+ return <main><section className="inner-hero"><div className="eyebrow" style={{justifyContent:"center"}}>WE’RE HERE TO HELP</div><h1>Contact BloodLink</h1><p>Send our team a message and we’ll get back to you.</p></section><section className="page-section"><form className="form-shell auth-shell" onSubmit={submit}>{error&&<div className="message error">{error}</div>}{message&&<div className="message success">{message}</div>}{[["name","Name","text"],["email","Email","email"],["subject","Subject","text"]].map(([key,label,type])=><div className="field" key={key}><label htmlFor={key}>{label}</label><input id={key} required type={type} value={form[key]} onChange={e=>setForm({...form,[key]:e.target.value})}/></div>)}<div className="field" style={{marginTop:14}}><label htmlFor="message">Message</label><textarea id="message" required maxLength={5000} value={form.message} onChange={e=>setForm({...form,message:e.target.value})}/></div><button disabled={busy} className="btn btn-primary form-submit">{busy?"Sending…":"Send message"}</button></form></section></main>;
+}

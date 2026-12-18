@@ -1,0 +1,11 @@
+const router = require("express").Router();
+const { protect } = require("../middleware/auth");
+const c = require("../controllers/notificationController");
+router.use(protect);
+router.get("/", c.getNotifications);
+router.get("/unread-count", c.unreadCount);
+router.patch("/read-all", c.markAllRead);
+router.delete("/:id", c.remove);
+router.patch("/:id/read", c.markRead);
+router.put("/:id/read", c.markRead);
+module.exports = router;
